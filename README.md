@@ -1,172 +1,87 @@
 # CSSOrganizer
 
-CSSOrganizer is a tool that allows you to configure the sorting of CSS style blocks in both CSS files and Vue Single
-File Components (SFCs).
-> source: [DerKatzeLP/CSSOrganizer](github.com/DerKatzeLP/CSSOrganizer)
+[![npm](https://img.shields.io/npm/v/@derkatzelp/cssorganizer)](https://www.npmjs.com/package/@derkatzelp/cssorganizer)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-## Features
+**Consistent CSS property order across your project.** CSSOrganizer sorts declarations in `.css` files and in plain CSS
+`<style>` blocks in Vue single-file components. It supports Tailwind CSS `@apply` and has no runtime dependencies.
 
-- **Configurable Sorting:** Customize the sorting of CSS style blocks to fit your specific needs.
-- **Support for CSS Files and Vue SFCs:** Use CSSOrganizer with traditional CSS files and Vue Single File Components.
-- **Support Tailwind Css @apply:** v2.0.0 now has support for @apply, used by tailwind css.
+## 🚀 Quick start
 
-## Not supported yet
-
-- **NO Support for SCSS, SASS, LESS Files:** CSSOrganizer is not able to sort `.scss` or `.sass` nor `.less` Files.
-- **Grouping comments:** CSSOrganizer is not yet able to add grouping comments to your css or vue files
-- **Global install:** There is a known issue with path regarding global installation
-
-## Getting Started
-
-Follow these steps to get started with CSSOrganizer in your project.
-
-### Installation
+Install CSSOrganizer as a development dependency and run it from your project:
 
 ```bash
-npm install @derkatzelp/cssorganizer --save-dev
-```
-
-### Usage
-
-```bash
+npm install --save-dev @derkatzelp/cssorganizer
 npx css-organizer
 ```
 
-#### Mit benutzerdefiniertem Projekt-Root
+By default, CSSOrganizer uses the current working directory as the project root. To use another directory, pass `--root`
+(or `-r`). Relative paths are resolved from the directory where you run the command:
 
 ```bash
-npx css-organizer --root /path/to/your/project
+npx css-organizer --root "../my project"
 ```
 
-#### Mit benutzerdefiniertem Projekt-Root (Kurzform)
+CSSOrganizer searches the configured folders and their subfolders. It edits files **in place** and skips writing files
+whose output is unchanged. Review the diff before committing: moving declarations can affect the CSS cascade, especially
+when shorthand and longhand properties are mixed.
 
-```bash
-npx css-organizer -r /path/to/your/project
-```
+## ⚙️ Configuration
 
-#### Bash-Variable
+Both override files are optional. Place them in the project root to use them instead of the bundled defaults.
 
-```bash
-npx -p @derkatzelp/cssorganizer css-organizer --root "${PWD}"
-```
+### File selection and logging
 
-#### pwd Command Substitution
+Copy the bundled [`config.json`](config.json) to `config.cssorg.json` and adjust the values you need. The override
+replaces the entire default file, so keep all keys.
 
-```bash
-npx -p @derkatzelp/cssorganizer css-organizer --root "$(pwd)"
-```
+| Option           | Default              | Description                                                   |
+|------------------|----------------------|---------------------------------------------------------------|
+| `cssFolderPath`  | `"./src/assets"`     | Folder to scan for `.css` files, relative to the project root |
+| `vueFolderPath`  | `"./src/components"` | Folder to scan for `.vue` files, relative to the project root |
+| `sortCssFiles`   | `true`               | Process CSS files                                             |
+| `sortVueFiles`   | `true`               | Process Vue single-file components                            |
+| `showLogFiles`   | `true`               | Log each file whose content changed                           |
+| `showLogFolders` | `true`               | Log each processed folder                                     |
 
-#### Relative Path
+### Property order
 
-```bash
-npx -p @derkatzelp/cssorganizer css-organizer --root .
-```
+Copy [`grouping.json`](grouping.json) to `grouping.cssorg.json`. CSSOrganizer reads the `groups` array in order and
+follows each group's `properties` list. Unlisted declarations and `@apply` appear before listed properties, preserving
+their relative order. Groups define the sort order; they do not insert headings or comments.
 
-If no `--root` argument is provided, CSSOrganizer will use the current working directory as the project root.
+## ✨ Example
 
----
-
-## Configuration
-
-### Sorting
-
-You can customize the sorting behavior by adjusting the configuration in `sorting.json`. <br>
-Each `group` has a `properties` section in which you can add your keys in a specific order.<br>
-CSSOrganizer will sort all properties by this given order.
-
-### Options
-
-| Key              | Values  | Default            | Description                                               |
-|------------------|---------|--------------------|-----------------------------------------------------------|
-| `cssFolderPath`  | String  | `./src/assets`     | Specifies the path to CSS Files (subfolders included)     |
-| `showLogFiles`   | Boolean | `true`             | Enables or disables log report of touched Files           |
-| `showLogFolders` | Boolean | `true`             | Enables or disables log report of touched Folders         |
-| `sortCssFiles`   | Boolean | `true`             | Enables or disables sorting of CSS Files                  |
-| `sortVueFiles`   | Boolean | `true`             | Enables or disables sorting of Vue SFC Files              |
-| `vueFolderPath`  | String  | `./src/components` | Specifies the path to Vue SFC Files (subfolders included) |
-
-## Examples
-
-#### Before using CSSOrganizer
+**Before**
 
 ```css
-.class1 {
-    position: fixed;
-    z-index: 1;
-    top: 1rem;
+.card {
+    color: navy;
+    width: 20rem;
     display: block;
-    border: 1px solid black;
-    @apply border-1 border-black;
-    height: 200px;
-    border-radius: 6px;
-    width: 450px;
-    font-size: 14px;
-}
-
-.class2 {
     position: relative;
-    z-index: 1;
-    top: 2rem;
-    display: block;
-    border: 2px solid red;
-    border-radius: 6px;
-    width: 540px;
-    height: 120px;
-    font-size: 12px;
-    @apply border-2 border-red-500 rounded-lg;
 }
 ```
 
-#### After using CSSOrganizer
+**After**
 
 ```css
-.class1 {
-    @apply border-1 border-black;
-    position: fixed;
-    z-index: 1;
-    top: 1rem;
-    display: block;
-    border: 1px solid black;
-    border-radius: 6px;
-    width: 450px;
-    height: 200px;
-    font-size: 14px;
-}
-
-.class2 {
-    @apply border-2 border-red-500 rounded-lg;
+.card {
     position: relative;
-    z-index: 1;
-    top: 2rem;
     display: block;
-    border: 2px solid red;
-    border-radius: 6px;
-    width: 540px;
-    height: 120px;
-    font-size: 12px;
+    width: 20rem;
+    color: navy;
 }
 ```
 
-## Dependencies
+## 📌 Limitations
 
-CSSOrganizer relies on the following external library:
-> No dependencies used
+- SCSS, Sass, and Less are not supported. Use CSSOrganizer only on Vue files with plain CSS styles.
+- Only the first `<style>` block in a Vue file is processed. Put its opening and closing tags on separate lines.
+- Declarations inside nested rules, such as rules within `@media`, are not reordered.
 
-- ~~[adobe/css-tools](https://github.com/adobe/css-tools)~~ (before v2.0.0)
-- ~~[css](https://www.npmjs.com/package/css)~~ (before v1.2.0)
+## Contributing and license
 
-## Contributing
-
-If you'd like to contribute to CSSOrganizer, please [contact](https://github.com/DerKatzeLP/CSSOrganizer) me.
-
-## License
-
-This project is licensed under the [MIT License](LICENSE).
-
-## Acknowledgments
-
-Give credit to any external libraries, tools, or individuals you'd like to acknowledge.
-
-## Idea and inspiration
-
-This package is inspired by the [css-rule-order](https://9elements.com/css-rule-order/)
+Report bugs or suggest improvements on [GitHub](https://github.com/DerKatzeLP/CSSOrganizer/issues). CSSOrganizer is
+licensed under the [MIT License](LICENSE) and inspired
+by [9elements’ CSS Rule Order](https://9elements.com/css-rule-order/).
